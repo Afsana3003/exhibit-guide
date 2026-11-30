@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use the exhibit</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#5b6475;--accent:#3a5bd9;--line:#e1e4ee}
+@media (prefers-color-scheme:dark){:root{--bg:#12151d;--card:#1b2030;--text:#eef0f6;--muted:#a3abbd;--accent:#8aa2ff;--line:#2b3247}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans","Noto Sans Devanagari","Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:16px}
+.langs{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.langs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font-size:1rem;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+h1{font-size:1.5rem;margin:8px 0 4px}
+.intro{color:var(--muted);margin:0 0 16px}
+ol{list-style:none;counter-reset:s;padding:0;margin:0}
+li{counter-increment:s;display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.tip{background:var(--card);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;margin-top:16px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<div class="langs" id="langs"></div>
+<div id="content"></div>
+</main>
+<script>
+/* ===== ADD NEW EXHIBITS HERE =====
+   Copy one block, change the id, title, intro, steps and tip in each language.
+   Each exhibit has its own QR link: index.html?exhibit=flap  (add &lang=hi or &lang=bn to force a language) */
+var UI = {
+  en:{name:"English", none:"Exhibit not found."},
+  hi:{name:"हिन्दी", none:"प्रदर्शनी नहीं मिली।"},
+  bn:{name:"বাংলা", none:"প্রদর্শনী পাওয়া যায়নি।"}
+};
+var EXHIBITS = {
+  flap: {
+    en:{title:"Flap to Fly: Earth's Atmosphere",
+        intro:"Fly through the layers of the atmosphere using only your arms.",
+        steps:["Stand in front of the screen, where the camera can see you from head to waist.",
+               "Spread your arms out wide like wings.",
+               "Flap your arms up and down. Keep going: about 10 flaps takes you to the next layer.",
+               "Watch the screen: your astronaut copies your moves and each layer shows what lives there.",
+               "Keep flapping to climb through all the layers up to space!"],
+        tip:"If the flap count drops, you slowed down. Keep a steady rhythm. Please leave room for others to wait their turn."},
+    hi:{title:"पंख फैलाओ, उड़ो: पृथ्वी का वायुमंडल",
+        intro:"सिर्फ़ अपनी बाहों से वायुमंडल की परतों के बीच उड़ान भरें।",
+        steps:["स्क्रीन के सामने खड़े हों, ताकि कैमरा आपको सिर से कमर तक देख सके।",
+               "अपनी बाहों को पंखों की तरह चौड़ा फैलाएँ।",
+               "बाहों को ऊपर-नीचे फड़फड़ाएँ। लगभग 10 बार फड़फड़ाने पर आप अगली परत में पहुँचेंगे।",
+               "स्क्रीन देखें: आपका एस्ट्रोनॉट आपकी नकल करेगा और हर परत में वहाँ की चीज़ें दिखेंगी।",
+               "फड़फड़ाते रहें और सभी परतों से होते हुए अंतरिक्ष तक पहुँचें!"],
+        tip:"अगर फड़फड़ाहट की गिनती घटे, तो आप धीमे पड़ गए हैं। एक लय बनाए रखें। कृपया दूसरों के लिए भी जगह छोड़ें।"},
+    bn:{title:"ডানা মেলে ওড়ো: পৃথিবীর বায়ুমণ্ডল",
+        intro:"শুধু হাত নেড়ে বায়ুমণ্ডলের স্তরগুলোর মধ্য দিয়ে উড়ে যান।",
+        steps:["স্ক্রিনের সামনে দাঁড়ান, যাতে ক্যামেরা আপনাকে মাথা থেকে কোমর পর্যন্ত দেখতে পায়।",
+               "দুই হাত ডানার মতো দুদিকে ছড়িয়ে দিন।",
+               "হাত ওপর-নিচ করে ডানা ঝাপটান। প্রায় ১০ বার ঝাপটালে পরের স্তরে পৌঁছাবেন।",
+               "স্ক্রিনের দিকে দেখুন: আপনার নভোচারী আপনাকে নকল করবে এবং প্রতিটি স্তরে সেখানকার জিনিস দেখা যাবে।",
+               "ঝাপটাতে থাকুন এবং সব স্তর পেরিয়ে মহাকাশে পৌঁছান!"],
+        tip:"ঝাপটানোর সংখ্যা কমে গেলে বুঝবেন গতি কমেছে। একটানা ছন্দে চলুন। অন্যদের জন্যও জায়গা রাখুন।"}
+  },
+  /* ---- DUMMY EXHIBITS: replace with real content later ---- */
+  ex1: {
+    en:{title:"Exhibit 1", intro:"Sample instructions for Exhibit 1.",
+        steps:["Step one of Exhibit 1.","Step two of Exhibit 1.","Step three of Exhibit 1."], tip:"Sample tip for Exhibit 1."},
+    hi:{title:"प्रदर्शनी 1", intro:"प्रदर्शनी 1 के लिए नमूना निर्देश।",
+        steps:["प्रदर्शनी 1 का पहला चरण।","प्रदर्शनी 1 का दूसरा चरण।","प्रदर्शनी 1 का तीसरा चरण।"], tip:"प्रदर्शनी 1 के लिए नमूना सुझाव।"},
+    bn:{title:"প্রদর্শনী ১", intro:"প্রদর্শনী ১-এর নমুনা নির্দেশনা।",
+        steps:["প্রদর্শনী ১-এর প্রথম ধাপ।","প্রদর্শনী ১-এর দ্বিতীয় ধাপ।","প্রদর্শনী ১-এর তৃতীয় ধাপ।"], tip:"প্রদর্শনী ১-এর নমুনা পরামর্শ।"}
+  },
+  ex2: {
+    en:{title:"Exhibit 2", intro:"Sample instructions for Exhibit 2.",
+        steps:["Step one of Exhibit 2.","Step two of Exhibit 2.","Step three of Exhibit 2."], tip:"Sample tip for Exhibit 2."},
+    hi:{title:"प्रदर्शनी 2", intro:"प्रदर्शनी 2 के लिए नमूना निर्देश।",
+        steps:["प्रदर्शनी 2 का पहला चरण।","प्रदर्शनी 2 का दूसरा चरण।","प्रदर्शनी 2 का तीसरा चरण।"], tip:"प्रदर्शनी 2 के लिए नमूना सुझाव।"},
+    bn:{title:"প্রদর্শনী ২", intro:"প্রদর্শনী ২-এর নমুনা নির্দেশনা।",
+        steps:["প্রদর্শনী ২-এর প্রথম ধাপ।","প্রদর্শনী ২-এর দ্বিতীয় ধাপ।","প্রদর্শনী ২-এর তৃতীয় ধাপ।"], tip:"প্রদর্শনী ২-এর নমুনা পরামর্শ।"}
+  },
+  ex3: {
+    en:{title:"Exhibit 3", intro:"Sample instructions for Exhibit 3.",
+        steps:["Step one of Exhibit 3.","Step two of Exhibit 3.","Step three of Exhibit 3."], tip:"Sample tip for Exhibit 3."},
+    hi:{title:"प्रदर्शनी 3", intro:"प्रदर्शनी 3 के लिए नमूना निर्देश।",
+        steps:["प्रदर्शनी 3 का पहला चरण।","प्रदर्शनी 3 का दूसरा चरण।","प्रदर्शनी 3 का तीसरा चरण।"], tip:"प्रदर्शनी 3 के लिए नमूना सुझाव।"},
+    bn:{title:"প্রদর্শনী ৩", intro:"প্রদর্শনী ৩-এর নমুনা নির্দেশনা।",
+        steps:["প্রদর্শনী ৩-এর প্রথম ধাপ।","প্রদর্শনী ৩-এর দ্বিতীয় ধাপ।","প্রদর্শনী ৩-এর তৃতীয় ধাপ।"], tip:"প্রদর্শনী ৩-এর নমুনা পরামর্শ।"}
+  }
+};
+
+var params = new URLSearchParams(location.search);
+var lang = params.get("lang") || localStorageGet() || (navigator.language||"en").slice(0,2);
+if (!UI[lang]) lang = "en";
+var exhibit = params.get("exhibit");
+
+function localStorageGet(){ try{return localStorage.getItem("lang");}catch(e){return null;} }
+function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+
+function render(){
+  document.documentElement.lang = lang;
+  try{ localStorage.setItem("lang", lang); }catch(e){}
+  document.getElementById("langs").innerHTML = Object.keys(UI).map(function(k){
+    return '<button data-l="'+k+'" aria-pressed="'+(k===lang)+'">'+UI[k].name+'</button>';
+  }).join("");
+  var c = document.getElementById("content"), ex = EXHIBITS[exhibit];
+  if (!ex) {
+    c.innerHTML = '<h1>'+esc(UI[lang].none)+'</h1>';
+  } else {
+    var t = ex[lang] || ex.en;
+    document.title = t.title;
+    c.innerHTML = '<h1>'+esc(t.title)+'</h1><p class="intro">'+esc(t.intro)+'</p><ol>'+
+      t.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ol><div class="tip">'+esc(t.tip)+'</div>';
+  }
+}
+document.getElementById("langs").addEventListener("click", function(e){
+  var l = e.target.getAttribute("data-l"); if (l){ lang = l; render(); }
+});
+render();
+</script>
+</body>
+</html>
